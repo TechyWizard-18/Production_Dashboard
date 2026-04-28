@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SAP Business One Production Orders Dashboard - Track, monitor and analyze OWOR production orders with real-time KPIs and visual indicators.">
+    <title>Production Orders Dashboard | SAP B1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <span class="logo-text">SAP B1</span>
+            </div>
+        </div>
+         <nav class="sidebar-nav">
+             <a href="#" class="nav-item active" id="nav-dashboard" data-view="production">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                 <span>Production Orders</span>
+             </a>
+             <a href="#" class="nav-item" id="nav-service" data-view="service">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                 <span>Service Calls</span>
+             </a>
+         </nav>
+         <div class="sidebar-footer">
+         </div>
+    </aside>
+
+    <!-- ===== Main Content ===== -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="page-title">
+                    <h1 id="pageTitle">Production Orders</h1>
+                    <p class="page-subtitle" id="pageSubtitle">OWOR Table Dashboard</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="last-updated" id="lastUpdated">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Updated: --</span>
+                </div>
+                <button class="btn-refresh" id="btnRefresh" title="Refresh data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ===== PRODUCTION DASHBOARD SECTION ===== -->
+        <div id="productionDashboard" class="dashboard-view">
+
+        <!-- KPI Cards -->
+        <section class="kpi-section" id="kpiSection">
+            <div class="kpi-card" id="kpiTotal">
+                <div class="kpi-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="kpiTotalValue">0</span>
+                    <span class="kpi-label">Total Projects</span>
+                </div>
+                <div class="kpi-trend" id="kpiTotalTrend"></div>
+            </div>
+            <div class="kpi-card" id="kpiReleased">
+                <div class="kpi-icon red">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="kpiReleasedValue">0</span>
+                    <span class="kpi-label">Overdue Projects</span>
+                </div>
+                <div class="kpi-trend" id="kpiReleasedTrend"></div>
+            </div>
+            <div class="kpi-card" id="kpiClosed">
+                <div class="kpi-icon green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="kpiClosedValue">0</span>
+                    <span class="kpi-label">Fulfilled Projects</span>
+                </div>
+                <div class="kpi-trend" id="kpiClosedTrend"></div>
+            </div>
+            <div class="kpi-card" id="kpiOverdue">
+                <div class="kpi-icon amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="kpiOverdueValue">0</span>
+                    <span class="kpi-label">On Track Projects</span>
+                </div>
+                <div class="kpi-trend" id="kpiOverdueTrend"></div>
+            </div>
+        </section>
+
+        <!-- Overall Progress Bar -->
+        <section class="overall-progress-section">
+            <div class="progress-bar-container" id="overallProgressContainer">
+                <div class="progress-header">
+                    <span class="progress-title">Overall Completion</span>
+                    <span class="progress-value" id="overallProgressValue">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="overallProgressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-stats">
+                    <span id="progressPlanned">Planned: 0</span>
+                    <span id="progressCompleted">Completed: 0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters Panel -->
+        <section class="filters-section" id="filtersSection">
+            <div class="filters-header">
+                <h2 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    Filters
+                </h2>
+                <button class="btn-clear-filters" id="btnClearFilters">Clear All</button>
+            </div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label" for="filterStatus">Status</label>
+                    <div class="custom-select" id="filterStatusWrapper">
+                        <select id="filterStatus" class="filter-select">
+                            <option value="all">All Statuses</option>
+                            <option value="P">Planned</option>
+                            <option value="R">Released (In Progress)</option>
+                            <option value="L">Released (Completed)</option>
+                            <option value="C">Closed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="filterItemCode">Item Code / Product</label>
+                    <div class="search-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="filterItemCode" class="filter-input" placeholder="Search item code or name...">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="filterDateFrom">Date From</label>
+                    <input type="date" id="filterDateFrom" class="filter-input filter-date">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="filterDateTo">Date To</label>
+                    <input type="date" id="filterDateTo" class="filter-input filter-date">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="filterDateType">Date Type</label>
+                    <div class="custom-select">
+                        <select id="filterDateType" class="filter-select">
+                            <option value="DueDate">Due Date</option>
+                            <option value="PostDate">Posting Date</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="filterUrgency">Urgency</label>
+                    <div class="custom-select">
+                        <select id="filterUrgency" class="filter-select">
+                            <option value="all">All</option>
+                            <option value="overdue">🔴 Overdue</option>
+                            <option value="due-soon">🟡 Due Soon</option>
+                            <option value="on-track">🟢 On Track</option>
+                            <option value="fulfilled">✅ Fulfilled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="table-section" id="tableSection">
+            <div class="table-header">
+                <h2 class="section-title">Production Orders</h2>
+                <div class="table-actions">
+                    <span class="record-count" id="recordCount">0 records</span>
+                    <button class="btn-export" id="btnExport" title="Export to CSV">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+            <div class="table-wrapper" id="tableWrapper">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable col-docnum" data-sort="DocNum">
+                                <span>Doc #</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="sortable col-prodname" data-sort="Project">
+                                <span>Project Name</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="sortable col-status" data-sort="Status">
+                                <span>Status</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="sortable col-qty" data-sort="PlannedQty">
+                                <span>Planned</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="sortable col-qty" data-sort="CmpltQty">
+                                <span>Completed</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="col-progress">Progress</th>
+                            <th class="sortable col-date" data-sort="DueDate">
+                                <span>Due Date</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="sortable col-date" data-sort="CloseDate">
+                                <span>Cmpl. Date</span>
+                                <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                            </th>
+                            <th class="col-urgency">Urgency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <button class="page-btn" id="btnPrevPage" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+                    Previous
+                </button>
+                <div class="page-numbers" id="pageNumbers"></div>
+                <button class="page-btn" id="btnNextPage">
+                    Next
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        </div>
+        <!-- End Production Dashboard -->
+
+        <!-- ===== SERVICE DASHBOARD SECTION ===== -->
+        <div id="serviceDashboard" class="dashboard-view" style="display: none;">
+            <!-- Service KPI Cards -->
+            <section class="kpi-section" id="serviceKpiSection">
+                <div class="kpi-card" id="serviceKpiTotal">
+                    <div class="kpi-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value" id="serviceKpiTotalValue">0</span>
+                        <span class="kpi-label">Total Service Calls</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="serviceKpiOpen">
+                    <div class="kpi-icon red">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value" id="serviceKpiOpenValue">0</span>
+                        <span class="kpi-label">Open Calls</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="serviceKpiClosed">
+                    <div class="kpi-icon green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value" id="serviceKpiClosedValue">0</span>
+                        <span class="kpi-label">Closed Calls</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="serviceKpiHighPriority">
+                    <div class="kpi-icon amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value" id="serviceKpiHighPriorityValue">0</span>
+                        <span class="kpi-label">High Priority</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="serviceKpiCustomers">
+                    <div class="kpi-icon purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value" id="serviceKpiCustomersValue">0</span>
+                        <span class="kpi-label">Unique Customers</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Service Filters -->
+            <section class="filters-section" id="serviceFiltersSection">
+                <div class="filters-header">
+                    <h2 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        Service Call Filters
+                    </h2>
+                    <button class="btn-clear-filters" id="btnClearServiceFilters">Clear All</button>
+                </div>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterStatus">Status</label>
+                        <div class="custom-select">
+                            <select id="serviceFilterStatus" class="filter-select">
+                                <option value="all">All Statuses</option>
+                                <option value="Open">Open</option>
+                                <option value="Closed">Closed</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterPriority">Priority</label>
+                        <div class="custom-select">
+                            <select id="serviceFilterPriority" class="filter-select">
+                                <option value="all">All Priorities</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterWarranty">Warranty Status</label>
+                        <div class="custom-select">
+                            <select id="serviceFilterWarranty" class="filter-select">
+                                <option value="all">All Warranty Status</option>
+                                <option value="Under Warranty">Under Warranty</option>
+                                <option value="Out of Warranty">Out of Warranty</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterCustomer">Customer Name</label>
+                        <div class="search-input-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="serviceFilterCustomer" class="filter-input" placeholder="Search customer...">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterSubject">Subject</label>
+                        <div class="search-input-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="serviceFilterSubject" class="filter-input" placeholder="Search subject...">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterTechnician">Technician Name</label>
+                        <div class="search-input-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="serviceFilterTechnician" class="filter-input" placeholder="Search technician...">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterMachine">Machine/Item Code</label>
+                        <div class="search-input-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="serviceFilterMachine" class="filter-input" placeholder="Search machine...">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterDateFrom">Date From</label>
+                        <input type="date" id="serviceFilterDateFrom" class="filter-input filter-date">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="serviceFilterDateTo">Date To</label>
+                        <input type="date" id="serviceFilterDateTo" class="filter-input filter-date">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Service Calls Table -->
+            <section class="table-section" id="serviceTableSection">
+                <div class="table-header">
+                    <h2 class="section-title">Service Calls</h2>
+                    <div class="table-actions">
+                        <span class="record-count" id="serviceRecordCount">0 records</span>
+                        <button class="btn-export" id="btnServiceExport" title="Export to CSV">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+                <div class="table-wrapper" id="serviceTableWrapper">
+                    <table class="data-table" id="serviceDataTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable col-id" data-sort="callID">
+                                    <span>Call #</span>
+                                    <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                                </th>
+                                <th class="col-customer">
+                                    <span>Customer</span>
+                                </th>
+                                <th class="col-machine">
+                                    <span>Machine</span>
+                                </th>
+                                <th class="col-status">
+                                    <span>Status</span>
+                                </th>
+                                <th class="col-priority">
+                                    <span>Priority</span>
+                                </th>
+                                <th class="col-warranty">
+                                    <span>Warranty</span>
+                                </th>
+                                 <th class="sortable col-date" data-sort="createDate">
+                                     <span>Created</span>
+                                     <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+                                 </th>
+                             </tr>
+                        </thead>
+                        <tbody id="serviceTableBody">
+                            <!-- Rows rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <div class="pagination" id="servicePagination">
+                    <button class="page-btn" id="btnServicePrevPage" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+                        Previous
+                    </button>
+                    <div class="page-numbers" id="servicePageNumbers"></div>
+                    <button class="page-btn" id="btnServiceNextPage">
+                        Next
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+
+        <div class="modal-overlay" id="detailModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Production Order Details</h3>
+                    <button class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Detail content rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
