@@ -91,8 +91,6 @@
         serviceKpiTotalValue: document.getElementById('serviceKpiTotalValue'),
         serviceKpiOpenValue: document.getElementById('serviceKpiOpenValue'),
         serviceKpiClosedValue: document.getElementById('serviceKpiClosedValue'),
-        serviceKpiHighPriorityValue: document.getElementById('serviceKpiHighPriorityValue'),
-        serviceKpiCustomersValue: document.getElementById('serviceKpiCustomersValue'),
         serviceTableBody: document.getElementById('serviceTableBody'),
         serviceRecordCount: document.getElementById('serviceRecordCount'),
         servicePageNumbers: document.getElementById('servicePageNumbers'),
@@ -1030,14 +1028,12 @@
             const response = await fetch('/api/service-calls/kpi');
             const result = await response.json();
 
-            if (result.success && result.data) {
-                const kpi = result.data;
-                if (serviceDom.serviceKpiTotalValue) serviceDom.serviceKpiTotalValue.textContent = kpi.TotalCalls || 0;
-                if (serviceDom.serviceKpiOpenValue) serviceDom.serviceKpiOpenValue.textContent = kpi.OpenCalls || 0;
-                if (serviceDom.serviceKpiClosedValue) serviceDom.serviceKpiClosedValue.textContent = kpi.ClosedCalls || 0;
-                if (serviceDom.serviceKpiHighPriorityValue) serviceDom.serviceKpiHighPriorityValue.textContent = kpi.HighPriorityCalls || 0;
-                if (serviceDom.serviceKpiCustomersValue) serviceDom.serviceKpiCustomersValue.textContent = kpi.UniqueCustomers || 0;
-            }
+             if (result.success && result.data) {
+                 const kpi = result.data;
+                 if (serviceDom.serviceKpiTotalValue) serviceDom.serviceKpiTotalValue.textContent = kpi.TotalCalls || 0;
+                 if (serviceDom.serviceKpiOpenValue) serviceDom.serviceKpiOpenValue.textContent = kpi.OpenCalls || 0;
+                 if (serviceDom.serviceKpiClosedValue) serviceDom.serviceKpiClosedValue.textContent = kpi.ClosedCalls || 0;
+             }
         } catch (err) {
             console.error('Error loading service KPIs:', err);
         }
@@ -1189,28 +1185,29 @@
              const warrantyColor = call.WarrantyStatus === 'Under Warranty' ? '#10b981' : '#ef4444';
 
               return `
-                  <tr class="data-row" style="cursor: pointer;" onclick="viewServiceCallDetail(${call.callID})">
-                      <td class="col-id"><strong>${call.callID}</strong></td>
-                      <td class="col-customer" title="${call.custmrName}">${call.custmrName || '—'}</td>
-                      <td class="col-machine">${call.itemName || call.itemCode || '—'}</td>
-                      <td class="col-status">
-                          <span class="badge" style="background-color: ${statusColor}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">
-                              ${call.StatusName}
-                          </span>
-                      </td>
-                      <td class="col-priority">
-                          <span class="badge" style="background-color: ${priorityColor}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">
-                              ${call.PriorityName}
-                          </span>
-                      </td>
-                      <td class="col-warranty">
-                          <span class="badge" style="background-color: ${warrantyColor}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">
-                              ${call.WarrantyStatus}
-                          </span>
-                      </td>
-                      <td class="col-date">${formatDate(call.createDate)}</td>
-                  </tr>
-              `;
+                   <tr class="data-row" style="cursor: pointer;" onclick="viewServiceCallDetail(${call.callID})">
+                       <td class="col-id"><strong>${call.callID}</strong></td>
+                       <td class="col-customer" title="${call.custmrName}">${call.custmrName || '—'}</td>
+                       <td class="col-machine">${call.itemName || call.itemCode || '—'}</td>
+                       <td class="col-status">
+                           <span class="badge" style="background-color: ${statusColor}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">
+                               ${call.StatusName}
+                           </span>
+                       </td>
+                       <td class="col-priority">
+                           <span class="badge" style="background-color: ${priorityColor}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">
+                               ${call.PriorityName}
+                           </span>
+                       </td>
+                       <td class="col-warranty">
+                           <span class="badge" style="background-color: ${warrantyColor}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">
+                               ${call.WarrantyStatus}
+                           </span>
+                       </td>
+                       <td class="col-technician">${call.technicianName || '—'}</td>
+                       <td class="col-date">${formatDate(call.createDate)}</td>
+                   </tr>
+               `;
          }).join('');
 
          if (serviceDom.serviceRecordCount) {
@@ -1292,7 +1289,7 @@
         renderServicePagination();
     };
 
-     window.viewServiceCallDetail = (callID) => {
+     window.viewServiceCallDetail = async (callID) => {
          const call = serviceState.data.find(c => c.callID === callID);
          if (!call) return;
 
@@ -1340,19 +1337,19 @@
                      </div>
                  </div>
 
-                 <!-- Subject -->
-                 <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">📌 Subject</h4>
-                 <div style="background: var(--bg-surface); padding: 15px; border-left: 4px solid var(--blue-500); border-radius: 4px; margin-bottom: 20px; font-weight: 600; color: var(--text-primary);">
-                     ${call.subject || '—'}
-                 </div>
+                  <!-- Subject -->
+                  <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">📌 Subject</h4>
+                  <div style="background: var(--bg-surface); padding: 15px; border-left: 4px solid var(--blue-500); border-radius: 4px; margin-bottom: 20px; font-weight: 600; color: var(--text-primary);">
+                      ${call.subject || '—'}
+                  </div>
 
-                 <!-- Issue Description -->
-                 <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">🔧 Issue Description</h4>
-                 <div style="background: var(--bg-surface); padding: 15px; border-left: 4px solid var(--blue-500); border-radius: 4px; margin-bottom: 20px; color: var(--text-secondary); white-space: pre-wrap; word-wrap: break-word; line-height: 1.6;">
-                     ${call.description || '—'}
-                 </div>
+                  <!-- Problem Statement -->
+                  <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">🔧 Problem Statement</h4>
+                  <div style="background: var(--bg-surface); padding: 15px; border-left: 4px solid var(--blue-500); border-radius: 4px; margin-bottom: 20px; color: var(--text-secondary); white-space: pre-wrap; word-wrap: break-word; line-height: 1.6;">
+                      ${call.problemTypName || '—'}
+                  </div>
 
-                 <!-- Resolution -->
+                  <!-- Resolution -->
                  ${call.resolution ? `
                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">✅ Resolution</h4>
                      <div style="background: rgba(34, 197, 94, 0.1); padding: 15px; border-left: 4px solid var(--green-500); border-radius: 4px; margin-bottom: 20px; color: var(--green-500); white-space: pre-wrap; word-wrap: break-word; line-height: 1.6;">
@@ -1360,76 +1357,57 @@
                      </div>
                  ` : ''}
 
-                 <!-- Remarks -->
-                 ${call.remarks ? `
-                     <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">📝 Remarks</h4>
-                     <div style="background: rgba(251, 191, 36, 0.1); padding: 15px; border-left: 4px solid var(--amber-500); border-radius: 4px; margin-bottom: 20px; color: var(--amber-500); white-space: pre-wrap; word-wrap: break-word; line-height: 1.6;">
-                         ${call.remarks}
-                     </div>
-                 ` : ''}
+                  <!-- Remarks -->
+                  ${call.remarks ? `
+                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">📝 Remarks</h4>
+                      <div style="background: rgba(251, 191, 36, 0.1); padding: 15px; border-left: 4px solid var(--amber-500); border-radius: 4px; margin-bottom: 20px; color: var(--amber-500); white-space: pre-wrap; word-wrap: break-word; line-height: 1.6;">
+                          ${call.remarks}
+                      </div>
+                  ` : ''}
 
-                 <!-- Call Details -->
-                 <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">⚡ Call Details</h4>
-                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Priority</div>
-                         <div style="font-weight: 600; background: ${call.PriorityName === 'High' ? '#ef4444' : call.PriorityName === 'Medium' ? '#f59e0b' : '#10b981'}; color: white; padding: 4px 8px; border-radius: 4px; display: inline-block; font-size: 0.9rem;">
-                             ${call.PriorityName}
-                         </div>
-                     </div>
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Technician ID</div>
-                         <div style="font-weight: 600; color: var(--text-primary);">${call.technician || '—'}</div>
-                     </div>
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Assignee ID</div>
-                         <div style="font-weight: 600; color: var(--text-primary);">${call.assignee || '—'}</div>
-                     </div>
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Duration (mins)</div>
-                         <div style="font-weight: 600; color: var(--text-primary);">${call.Duration ? Math.round(call.Duration / 60) : '—'}</div>
-                     </div>
-                 </div>
+                  <!-- Solutions Section -->
+                  <div id="osltSolutionsSection" style="margin-bottom: 20px;">
+                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">💡 Solutions</h4>
+                      <div style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:0.85rem">
+                          <div class="loading-spinner" style="width:20px;height:20px;border-width:2px;margin:0"></div>
+                          Loading solutions...
+                      </div>
+                  </div>
 
-                 <!-- More Metadata -->
-                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Entitled</div>
-                         <div style="font-weight: 600; color: ${call.isEntitled === 'Y' ? 'var(--green-500)' : 'var(--red-500)'};">${call.isEntitled === 'Y' ? 'Yes' : 'No'}</div>
-                     </div>
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Call Type</div>
-                         <div style="font-weight: 600; color: var(--text-primary);">${call.callType || '—'}</div>
-                     </div>
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Problem Type</div>
-                         <div style="font-weight: 600; color: var(--text-primary);">${call.problemTyp || '—'}</div>
-                     </div>
-                     <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
-                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Queue</div>
-                         <div style="font-weight: 600; color: var(--text-primary);">${call.Queue || '—'}</div>
-                     </div>
-                 </div>
+                  <!-- Call Details -->
+                  <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">⚡ Call Details</h4>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                      <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
+                          <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Priority</div>
+                          <div style="font-weight: 600; background: ${call.PriorityName === 'High' ? '#ef4444' : call.PriorityName === 'Medium' ? '#f59e0b' : '#10b981'}; color: white; padding: 4px 8px; border-radius: 4px; display: inline-block; font-size: 0.9rem;">
+                              ${call.PriorityName}
+                          </div>
+                      </div>
+                       <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
+                           <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Technician</div>
+                           <div style="font-weight: 600; color: var(--text-primary);">${call.technicianName || '—'}</div>
+                       </div>
+                      <div style="background: var(--bg-surface); padding: 12px; border-radius: 4px;">
+                          <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px;">Assignee ID</div>
+                          <div style="font-weight: 600; color: var(--text-primary);">${call.assignee || '—'}</div>
+                      </div>
+                  </div>
 
-                 <!-- 3 MAIN DATES SECTION -->
-                 <h4 style="color: var(--text-primary); border-bottom: 2px solid var(--blue-500); padding-bottom: 10px; margin: 0 0 20px 0; font-size: 1.1rem; font-weight: 700;">📅 3 Important Dates</h4>
-                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 25px;">
-                     <div style="background: rgba(59, 130, 246, 0.15); padding: 18px; border-radius: 8px; border-left: 4px solid var(--blue-500);">
-                         <div style="font-size: 0.8rem; color: var(--blue-500); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;">📍 Created Date</div>
-                         <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">${formatDate(call.createDate)}</div>
-                         <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">When the call was logged</div>
-                     </div>
-                     <div style="background: rgba(251, 191, 36, 0.15); padding: 18px; border-radius: 8px; border-left: 4px solid var(--amber-500);">
-                         <div style="font-size: 0.8rem; color: var(--amber-500); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;">🔧 Started Date</div>
-                         <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">${formatDate(call.StartDate)}</div>
-                         <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">When work began</div>
-                     </div>
-                     <div style="background: rgba(52, 211, 153, 0.15); padding: 18px; border-radius: 8px; border-left: 4px solid var(--green-500);">
-                         <div style="font-size: 0.8rem; color: var(--green-500); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;">✅ Resolved Date</div>
-                         <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">${formatDate(call.resolDate)}</div>
-                         <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">When issue was fixed</div>
-                     </div>
-                 </div>
+
+                  <!-- 3 MAIN DATES SECTION -->
+                  <h4 style="color: var(--text-primary); border-bottom: 2px solid var(--blue-500); padding-bottom: 10px; margin: 0 0 20px 0; font-size: 1.1rem; font-weight: 700;">📅 Important Dates</h4>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 25px;">
+                      <div style="background: rgba(59, 130, 246, 0.15); padding: 18px; border-radius: 8px; border-left: 4px solid var(--blue-500);">
+                          <div style="font-size: 0.8rem; color: var(--blue-500); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;">📍 Created Date</div>
+                          <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">${formatDate(call.createDate)}</div>
+                          <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">When the call was logged</div>
+                      </div>
+                      <div style="background: rgba(52, 211, 153, 0.15); padding: 18px; border-radius: 8px; border-left: 4px solid var(--green-500);">
+                          <div style="font-size: 0.8rem; color: var(--green-500); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;">✅ Resolved Date</div>
+                          <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">${formatDate(call.resolDate)}</div>
+                          <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">When issue was fixed</div>
+                      </div>
+                  </div>
 
                  <!-- Contact Information -->
                  ${call.BPContact || call.BPPhone1 || call.BPCellular || call.BPE_Mail || call.Telephone ? `
@@ -1445,27 +1423,89 @@
                      </div>
                  ` : ''}
 
-                 <!-- Address Information -->
-                 ${call.BPShipCode || call.BPBillCode || call.Street || call.City ? `
-                     <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">📍 Address</h4>
-                     <div style="background: var(--bg-surface); padding: 15px; border-radius: 4px; margin-bottom: 20px;">
-                         ${call.BPShipCode ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Shipping:</strong> <span style="color: var(--text-secondary);">${call.BPShipCode}</span></div>` : ''}
-                         ${call.BPBillCode ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Billing:</strong> <span style="color: var(--text-secondary);">${call.BPBillCode}</span></div>` : ''}
-                         ${call.Street ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Street:</strong> <span style="color: var(--text-secondary);">${call.Street}</span></div>` : ''}
-                         ${call.City ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">City:</strong> <span style="color: var(--text-secondary);">${call.City}</span></div>` : ''}
-                         ${call.State ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">State:</strong> <span style="color: var(--text-secondary);">${call.State}</span></div>` : ''}
-                         ${call.Country ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Country:</strong> <span style="color: var(--text-secondary);">${call.Country}</span></div>` : ''}
-                     </div>
-                 ` : ''}
+                  <!-- Address Information -->
+                  ${call.Street || call.City || call.ZipCode || call.Country || call.Block ? `
+                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">📍 Service Location</h4>
+                      <div style="background: rgba(99, 102, 241, 0.1); padding: 15px; border-radius: 4px; border-left: 4px solid var(--indigo-500); margin-bottom: 20px;">
+                          ${call.Street ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Street:</strong> <span style="color: var(--text-secondary);">${call.Street}</span></div>` : ''}
+                          ${call.Block ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Block:</strong> <span style="color: var(--text-secondary);">${call.Block}</span></div>` : ''}
+                          ${call.City ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">City:</strong> <span style="color: var(--text-secondary);">${call.City}</span></div>` : ''}
+                          ${call.ZipCode ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Postal Code:</strong> <span style="color: var(--text-secondary);">${call.ZipCode}</span></div>` : ''}
+                          ${call.Country ? `<div style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Country:</strong> <span style="color: var(--text-secondary);">${call.Country}</span></div>` : ''}
+                      </div>
+                  ` : ''}
              </div>
          `;
 
-         if (dom.modalTitle) dom.modalTitle.textContent = `Service Call #${call.callID}`;
-         if (dom.modalBody) dom.modalBody.innerHTML = html;
-         if (dom.detailModal) {
-             dom.detailModal.classList.add('open');
-             dom.detailModal.style.display = 'flex';
-         }
+          if (dom.modalTitle) dom.modalTitle.textContent = `Service Call #${call.callID}`;
+          if (dom.modalBody) dom.modalBody.innerHTML = html;
+          if (dom.detailModal) {
+              dom.detailModal.classList.add('open');
+              dom.detailModal.style.display = 'flex';
+          }
+
+          // Fetch OSLT Solutions data asynchronously
+          try {
+              const osltResponse = await fetch(`/api/service-calls/solutions/${call.callID}`);
+              const osltData = await osltResponse.json();
+              const osltSection = document.getElementById('osltSolutionsSection');
+
+              if (osltSection && osltData.success && osltData.data && osltData.data.length > 0) {
+                  let osltHtml = `
+                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">💡 Solutions</h4>
+                      <div style="display: grid; gap: 12px;">
+                  `;
+
+                  osltData.data.forEach((solution, idx) => {
+                      osltHtml += `
+                          <div style="background: rgba(59, 130, 246, 0.1); padding: 15px; border-left: 4px solid var(--blue-500); border-radius: 4px; margin-bottom: 12px;">
+                              <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 12px; font-size: 1rem;">📌 Solution #${idx + 1}</div>
+                              ${solution.Subject ? `
+                                  <div style="margin-bottom: 12px;">
+                                      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; text-transform: uppercase;">Subject</div>
+                                      <div style="color: var(--text-primary); font-weight: 600;">${solution.Subject}</div>
+                                  </div>
+                              ` : ''}
+                              ${solution.Symptom ? `
+                                  <div style="margin-bottom: 12px;">
+                                      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; text-transform: uppercase;">Symptom</div>
+                                      <div style="color: var(--text-secondary); white-space: pre-wrap; word-wrap: break-word; line-height: 1.5;">${solution.Symptom}</div>
+                                  </div>
+                              ` : ''}
+                              ${solution.Cause ? `
+                                  <div style="margin-bottom: 12px;">
+                                      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; text-transform: uppercase;">Root Cause</div>
+                                      <div style="color: var(--text-secondary); white-space: pre-wrap; word-wrap: break-word; line-height: 1.5; background: rgba(255, 107, 107, 0.05); padding: 8px; border-left: 2px solid #ef4444; border-radius: 3px;">${solution.Cause}</div>
+                                  </div>
+                              ` : ''}
+                              ${solution.Descriptio ? `
+                                  <div>
+                                      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; text-transform: uppercase;">Resolution Steps</div>
+                                      <div style="color: var(--text-secondary); white-space: pre-wrap; word-wrap: break-word; line-height: 1.5; background: var(--bg-surface); padding: 10px; border-radius: 4px;">${solution.Descriptio}</div>
+                                  </div>
+                              ` : ''}
+                          </div>
+                      `;
+                  });
+
+                  osltHtml += `</div>`;
+                  osltSection.innerHTML = osltHtml;
+              } else if (osltSection) {
+                  osltSection.innerHTML = `
+                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">💡 Solutions</h4>
+                      <div style="color: var(--text-muted); font-size: 0.85rem;">No solutions recorded yet.</div>
+                  `;
+              }
+          } catch (err) {
+              console.error('Error fetching OSLT solutions:', err);
+              const osltSection = document.getElementById('osltSolutionsSection');
+              if (osltSection) {
+                  osltSection.innerHTML = `
+                      <h4 style="color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin: 0 0 15px 0; font-size: 1rem;">💡 Solutions</h4>
+                      <div style="color: var(--text-muted); font-size: 0.85rem;">Could not load solutions.</div>
+                  `;
+              }
+          }
      };
 
 

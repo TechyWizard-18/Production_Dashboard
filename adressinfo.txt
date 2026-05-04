@@ -1,0 +1,27 @@
+# SYSTEM CONTEXT: SAP B1 Database Schema
+Target Entity: Service Call -> Client Address (Ship-To Address)
+Objective: Extract the physical location/address where the service engineer needs to visit for a specific Service Call.
+
+# DATABASE MAPPING FOR ADDRESSES
+
+SAP Business One stores all Business Partner addresses (both billing and shipping) in a single master table called `CRD1`. To fetch the correct "Ship-To" address for a specific Service Call, you must join `CRD1` to the main Service Call header table (`OSCL`).
+
+## 1. Tables Involved
+- **Base Table (Header):** `OSCL` (Service Calls)
+  - Key Columns Needed: `customer` (BP Code), `BPShipCode` (The specific ID for the Ship-To address)
+- **Target Table (Address Master):** `CRD1` (BP Addresses)
+  - Key Columns to Extract: `Street`, `Block`, `City`, `ZipCode`, `Country`
+
+## 2. Join Logic & Conditions
+To extract the correct address, the `LEFT JOIN` must satisfy THREE conditions simultaneously:
+1. Match the Business Partner: `OSCL.customer = CRD1.CardCode`
+2. Match the exact Address Name/Code: `OSCL.BPShipCode = CRD1.Address`
+3. **CRITICAL FILTER:** Ensure it is the Shipping address: `CRD1.AdresType = 'S'`
+   *(Note: 'S' stands for Ship-To. If you need the billing address, use 'B').*
+
+# EXECUTION DIRECTIVE
+When tasked with retrieving the Client Address for a Service Call dashboard, append the following join to your main `OSCL` query:
+
+`LEFT JOIN CRD1 ON OSCL.customer = CRD1.CardCode AND OSCL.BPShipCode = CRD1.Address AND CRD1.AdresType = 'S'`
+
+Then, `SELECT` the necessary geographical fields directly from the `CRD1` table (e.g., `CRD1.Street`, `CRD1.City`).

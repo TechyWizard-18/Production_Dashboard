@@ -388,59 +388,71 @@ app.get('/api/service-calls', async (req, res) => {
     try {
         const pool = await getPool();
         const result = await pool.request().query(`
-            SELECT 
-                T0.[callID],
-                T0.[subject],
-                T0.[customer],
-                T0.[custmrName],
-                T0.[itemCode],
-                T0.[itemName],
-                T0.[status],
-                T0.[priority],
-                CONVERT(varchar, T0.[createDate], 23) AS [createDate],
-                CONVERT(varchar, T0.[closeDate], 23) AS [closeDate],
-                CONVERT(varchar, T0.[StartDate], 23) AS [StartDate],
-                CONVERT(varchar, T0.[EndDate], 23) AS [EndDate],
-                T0.[Duration],
-                T0.[technician] AS [tecnicianID],
-                CAST(T0.[technician] AS varchar) AS [technicianName],
-                T0.[assignee],
-                T0.[descrption] AS [description],
-                T0.[resolution],
-                T0.[BPPhone1],
-                T0.[BPCellular],
-                T0.[BPContact],
-                T0.[BPType],
-                T0.[Telephone],
-                T0.[BPE_Mail],
-                T0.[callType],
-                T0.[problemTyp],
-                T0.[isEntitled],
-                T0.[U_Remarks] AS [remarks],
-                T0.[Attachment],
-                CONVERT(varchar, T0.[cntrctDate], 23) AS [cntrctDate],
-                CONVERT(varchar, T0.[resolDate], 23) AS [resolDate],
-                T0.[BPShipCode],
-                T0.[BPBillCode],
-                CASE 
-                    WHEN T0.[isEntitled] = 'Y' THEN 'Under Warranty'
-                    WHEN T0.[isEntitled] = 'N' THEN 'Out of Warranty'
-                    ELSE 'Unknown'
-                END AS [WarrantyStatus],
-                CASE 
-                    WHEN T0.[status] = -1 THEN 'Closed'
-                    WHEN T0.[status] = -3 THEN 'Open'
-                    ELSE 'Pending'
-                END AS [StatusName],
-                CASE
-                    WHEN T0.[priority] = 'H' THEN 'High'
-                    WHEN T0.[priority] = 'M' THEN 'Medium'
-                    WHEN T0.[priority] = 'L' THEN 'Low'
-                    ELSE T0.[priority]
-                END AS [PriorityName]
-            FROM [OSCL] T0
-            ORDER BY T0.[createDate] DESC
-        `);
+             SELECT 
+                 T0.[callID],
+                 T0.[subject],
+                 T0.[customer],
+                 T0.[custmrName],
+                 T0.[itemCode],
+                 T0.[itemName],
+                 T0.[status],
+                 T0.[priority],
+                 CONVERT(varchar, T0.[createDate], 23) AS [createDate],
+                 CONVERT(varchar, T0.[closeDate], 23) AS [closeDate],
+                 CONVERT(varchar, T0.[closeDate], 23) AS [resolDate],
+                 CONVERT(varchar, T0.[StartDate], 23) AS [StartDate],
+                 CONVERT(varchar, T0.[EndDate], 23) AS [EndDate],
+                 T0.[Duration],
+                 T0.[technician] AS [tecnicianID],
+                 ISNULL(T1.[firstName] + ' ' + ISNULL(T1.[lastName], ''), CAST(T0.[technician] AS varchar)) AS [technicianName],
+                 T0.[origin],
+                 ISNULL(T2.[Name], T0.[origin]) AS [originName],
+                 T0.[problemTyp],
+                 ISNULL(T3.[Name], '') AS [problemTypName],
+                 T0.[assignee],
+                 T0.[descrption] AS [description],
+                 T0.[resolution],
+                 T0.[BPPhone1],
+                 T0.[BPCellular],
+                 T0.[BPContact],
+                 T0.[BPType],
+                 T0.[Telephone],
+                 T0.[BPE_Mail],
+                 T0.[callType],
+                 T0.[isEntitled],
+                 T0.[U_Remarks] AS [remarks],
+                 T0.[Attachment],
+                 CONVERT(varchar, T0.[cntrctDate], 23) AS [cntrctDate],
+                  T0.[BPShipCode],
+                  T0.[BPBillCode],
+                  ISNULL(T4.[Street], T0.[Street]) AS [Street],
+                  ISNULL(T4.[Block], '') AS [Block],
+                  ISNULL(T4.[City], T0.[City]) AS [City],
+                  ISNULL(T4.[ZipCode], T0.[State]) AS [ZipCode],
+                  ISNULL(T4.[Country], T0.[Country]) AS [Country],
+                  CASE 
+                      WHEN T0.[isEntitled] = 'Y' THEN 'Under Warranty'
+                      WHEN T0.[isEntitled] = 'N' THEN 'Out of Warranty'
+                      ELSE 'Unknown'
+                  END AS [WarrantyStatus],
+                  CASE 
+                      WHEN T0.[status] = -1 THEN 'Closed'
+                      WHEN T0.[status] = -3 THEN 'Open'
+                      ELSE 'Pending'
+                  END AS [StatusName],
+                  CASE
+                      WHEN T0.[priority] = 'H' THEN 'High'
+                      WHEN T0.[priority] = 'M' THEN 'Medium'
+                      WHEN T0.[priority] = 'L' THEN 'Low'
+                      ELSE T0.[priority]
+                  END AS [PriorityName]
+              FROM [OSCL] T0
+              LEFT JOIN [OHEM] T1 ON T0.[technician] = T1.[empID]
+              LEFT JOIN [OSCO] T2 ON T0.[origin] = T2.[originID]
+              LEFT JOIN [OSCP] T3 ON T0.[problemTyp] = T3.[prblmTypID]
+              LEFT JOIN [CRD1] T4 ON T0.[customer] = T4.[CardCode] AND T0.[BPShipCode] = T4.[Address] AND T4.[AdresType] = 'S'
+             ORDER BY T0.[createDate] DESC
+         `);
 
         res.json({
             success: true,
@@ -485,6 +497,138 @@ app.get('/api/service-calls/kpi', async (req, res) => {
         res.status(500).json({
             success: false,
             error: 'Failed to fetch service calls KPI',
+            message: err.message
+        });
+    }
+});
+
+/**
+ * GET /api/diagnostics/solutions-columns
+ * Diagnostic endpoint to show column names and sample data
+ */
+app.get('/api/diagnostics/solutions-columns', async (req, res) => {
+    try {
+        const pool = await getPool();
+
+        // Get OSLT columns
+        const osltColumns = await pool.request().query(`
+            SELECT COLUMN_NAME, DATA_TYPE
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_NAME = 'OSLT'
+            ORDER BY ORDINAL_POSITION
+        `);
+
+        // Get SCL1 columns
+        const scl1Columns = await pool.request().query(`
+            SELECT COLUMN_NAME, DATA_TYPE
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_NAME = 'SCL1'
+            ORDER BY ORDINAL_POSITION
+        `);
+
+        // Get sample data from OSLT
+        const osltSample = await pool.request().query(`
+            SELECT TOP 3 * FROM [OSLT]
+        `);
+
+        // Get sample data from SCL1 with OSLT join
+        const scl1Sample = await pool.request().query(`
+            SELECT TOP 3 T0.*, T1.*
+            FROM [SCL1] T0
+            LEFT JOIN [OSLT] T1 ON T0.[solutionID] = T1.[SltCode]
+        `);
+
+        res.json({
+            success: true,
+            osltTableColumns: osltColumns.recordset,
+            scl1TableColumns: scl1Columns.recordset,
+            osltSampleData: osltSample.recordset,
+            scl1WithOsltSample: scl1Sample.recordset
+        });
+    } catch (err) {
+        console.error('Error in diagnostics:', err.message);
+        res.status(500).json({
+            success: false,
+            error: 'Diagnostic check failed',
+            message: err.message
+        });
+    }
+});
+
+/**
+ * GET /api/diagnostics/scl1-data
+ * Show raw SCL1 and OSLT data for debugging
+ */
+app.get('/api/diagnostics/scl1-data', async (req, res) => {
+    try {
+        const pool = await getPool();
+
+        // Get all SCL1 records with OSLT
+        const result = await pool.request().query(`
+            SELECT TOP 10 
+                T0.*,
+                T1.*
+            FROM [SCL1] T0
+            LEFT JOIN [OSLT] T1 ON T0.[solutionID] = T1.[SltCode]
+        `);
+
+        // Also get the column structure
+        const osltInfo = await pool.request().query(`
+            SELECT COLUMN_NAME, DATA_TYPE
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_NAME = 'OSLT'
+            ORDER BY ORDINAL_POSITION
+        `);
+
+        res.json({
+            success: true,
+            message: 'Raw SCL1 and OSLT data - check the data field to see all columns',
+            data: result.recordset,
+            osltColumns: osltInfo.recordset
+        });
+    } catch (err) {
+        console.error('Error:', err.message);
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+    }
+});
+
+/**
+ * GET /api/service-calls/solutions/:callID
+ * Fetch solutions from SCL1 and OSLT tables for a specific service call
+ */
+app.get('/api/service-calls/solutions/:callID', async (req, res) => {
+    try {
+        const pool = await getPool();
+        const callID = parseInt(req.params.callID);
+        
+        const result = await pool.request()
+            .input('callID', sql.Int, callID)
+            .query(`
+                SELECT 
+                    T1.[SltCode] AS [SolutionID],
+                    T1.[Subject],
+                    T1.[Symptom],
+                    T1.[Cause],
+                    T1.[Descriptio]
+                FROM [SCL1] T0
+                INNER JOIN [OSLT] T1 ON T0.[solutionID] = T1.[SltCode]
+                WHERE T0.[srvcCallID] = @callID
+                ORDER BY T0.[line]
+            `);
+
+        res.json({
+            success: true,
+            count: result.recordset.length,
+            data: result.recordset
+        });
+    } catch (err) {
+        console.error('Error fetching service call solutions:', err.message);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to fetch service call solutions',
             message: err.message
         });
     }

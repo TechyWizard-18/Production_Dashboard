@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Dashboard - Diagnostics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: #4a9eff;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #66b3ff;
+            border-bottom: 2px solid #4a9eff;
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2e7fd9;
+        }
+
+        .result {
+            background: #16213e;
+            border: 1px solid #4a9eff;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        pre {
+            font-size: 12px;
+            line-height: 1.4;
+            color: #0f0;
+            background: #0a0a0a;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        th, td {
+            border: 1px solid #4a9eff;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #16213e;
+            font-weight: bold;
+            color: #4a9eff;
+        }
+
+        tr:nth-child(even) {
+            background: #0f3460;
+        }
+
+        .loading {
+            color: #ffd700;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .success {
+            color: #51cf66;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 SAP Dashboard Diagnostics</h1>
+
+        <div>
+            <h2>Column Inspection</h2>
+            <p>Click to discover the actual column names and data structure:</p>
+            <button onclick="loadDiagnostics()">📊 Check Table Columns</button>
+            <button onclick="loadSCL1Data()">📂 Check SCL1 & OSLT Data</button>
+        </div>
+
+        <div id="diagnosticsResult" class="result" style="display:none;">
+            <pre id="diagnosticsContent">Loading...</pre>
+        </div>
+
+        <div id="scl1Result" class="result" style="display:none;">
+            <h3>SCL1 with OSLT Join Data:</h3>
+            <div id="scl1Content">Loading...</div>
+        </div>
+
+        <div>
+            <h2>Instructions</h2>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+                <li>Click "Check Table Columns" to see all column names and their data types</li>
+                <li>Click "Check SCL1 & OSLT Data" to see actual data and identify which columns have values</li>
+                <li>Copy the column names that have data (non-NULL values)</li>
+                <li>Update the query in server.js with the correct column names</li>
+                <li>Share the results below so we can fix the query</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        async function loadDiagnostics() {
+            const resultDiv = document.getElementById('diagnosticsResult');
+            const content = document.getElementById('diagnosticsContent');
+            resultDiv.style.display = 'block';
+            content.textContent = 'Loading...';
+
+            try {
+                const response = await fetch('/api/diagnostics/solutions-columns');
+                const data = await response.json();
+
+                let output = '=== OSLT TABLE COLUMNS ===\n';
+                if (data.osltTableColumns) {
+                    output += JSON.stringify(data.osltTableColumns, null, 2);
+                }
+
+                output += '\n\n=== SCL1 TABLE COLUMNS ===\n';
+                if (data.scl1TableColumns) {
+                    output += JSON.stringify(data.scl1TableColumns, null, 2);
+                }
+
+                output += '\n\n=== SAMPLE OSLT DATA (First 3 rows) ===\n';
+                if (data.osltSampleData && data.osltSampleData.length > 0) {
+                    output += JSON.stringify(data.osltSampleData, null, 2);
+                } else {
+                    output += 'No data found';
+                }
+
+                content.textContent = output;
+            } catch (err) {
+                content.textContent = `Error: ${err.message}`;
+                content.classList.add('error');
+            }
+        }
+
+        async function loadSCL1Data() {
+            const resultDiv = document.getElementById('scl1Result');
+            const content = document.getElementById('scl1Content');
+            resultDiv.style.display = 'block';
+            content.innerHTML = '<div class="loading">Loading...</div>';
+
+            try {
+                const response = await fetch('/api/diagnostics/scl1-data');
+                const data = await response.json();
+
+                if (data.data && data.data.length > 0) {
+                    let html = '<table><thead><tr>';
+
+                    // Get all column names from first row
+                    const firstRow = data.data[0];
+                    const columns = Object.keys(firstRow);
+
+                    columns.forEach(col => {
+                        html += `<th>${col}</th>`;
+                    });
+                    html += '</tr></thead><tbody>';
+
+                    // Add rows
+                    data.data.forEach(row => {
+                        html += '<tr>';
+                        columns.forEach(col => {
+                            const value = row[col];
+                            const displayValue = value === null ? '<em>NULL</em>' : String(value).substring(0, 100);
+                            html += `<td>${displayValue}</td>`;
+                        });
+                        html += '</tr>';
+                    });
+
+                    html += '</tbody></table>';
+                    html += `<p><strong>Column names found:</strong></p><pre>${columns.join(', ')}</pre>`;
+                    content.innerHTML = html;
+                } else {
+                    content.innerHTML = '<div class="error">No data found - the join might not be working</div>';
+                }
+
+                if (data.osltColumns) {
+                    let colInfo = '<p><strong>OSLT Column Info:</strong></p><pre>';
+                    data.osltColumns.forEach(col => {
+                        colInfo += `${col.COLUMN_NAME} (${col.DATA_TYPE})\n`;
+                    });
+                    colInfo += '</pre>';
+                    content.innerHTML += colInfo;
+                }
+            } catch (err) {
+                content.innerHTML = `<div class="error">Error: ${err.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
+

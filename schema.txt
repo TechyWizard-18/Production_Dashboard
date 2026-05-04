@@ -1,0 +1,35 @@
+1. The "General" Tab (Flat Header Data)
+This data is stored as single integer IDs on the main Service Call record and requires LEFT JOINs to lookup tables to get the text.
+
+Main Table: OSCL
+
+Primary Key: callID
+
+Fields to extract:
+
+Origin: Base field is OSCL.origin. Join to OSCO (OSCL.origin = OSCO.originID) and select OSCO.Name.
+
+Problem Type: Base field is OSCL.problemTyp. Join to OSCP (OSCL.problemTyp = OSCP.prblmTypID) and select OSCP.Name.
+
+Engineer Assigned: Base field is OSCL.technician. Join to OHEM (OSCL.technician = OHEM.empID) and select OHEM.firstName + ' ' + OHEM.lastName.
+
+2. The "Solutions" Tab (1-to-Many Array Data)
+This data is stored in a separate child table because a single Service Call can have multiple solutions. It requires an INNER JOIN.
+
+Child Linking Table: SCL1 (Links the call to the solution)
+
+System Quirks: The foreign key linking to the call is spelled srvcCallID. The key linking to the solution is solutionID.
+
+Master Solutions Table: OSLT (Holds the actual text data)
+
+Join Logic: SCL1.solutionID = OSLT.SltCode WHERE SCL1.srvcCallID = @callId
+
+Fields to extract (from OSLT):
+
+SltCode (Solution ID)
+
+Subject (Title of the solution)
+
+Symptom (Issue description)
+
+Description (Steps to resolve)

@@ -1,0 +1,270 @@
+{
+  "success": true,
+  "osltTableColumns": [
+    {
+      "COLUMN_NAME": "SltCode",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "ItemCode",
+      "DATA_TYPE": "nvarchar"
+    },
+    {
+      "COLUMN_NAME": "StatusNum",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "Owner",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "CreatedBy",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "DateCreate",
+      "DATA_TYPE": "datetime"
+    },
+    {
+      "COLUMN_NAME": "UpdateBy",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "DateUpdate",
+      "DATA_TYPE": "datetime"
+    },
+    {
+      "COLUMN_NAME": "Subject",
+      "DATA_TYPE": "nvarchar"
+    },
+    {
+      "COLUMN_NAME": "Symptom",
+      "DATA_TYPE": "nvarchar"
+    },
+    {
+      "COLUMN_NAME": "Cause",
+      "DATA_TYPE": "nvarchar"
+    },
+    {
+      "COLUMN_NAME": "Descriptio",
+      "DATA_TYPE": "ntext"
+    },
+    {
+      "COLUMN_NAME": "Attachment",
+      "DATA_TYPE": "ntext"
+    },
+    {
+      "COLUMN_NAME": "AtcEntry",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "Transfered",
+      "DATA_TYPE": "char"
+    },
+    {
+      "COLUMN_NAME": "Instance",
+      "DATA_TYPE": "smallint"
+    },
+    {
+      "COLUMN_NAME": "DataVers",
+      "DATA_TYPE": "int"
+    }
+  ],
+  "scl1TableColumns": [
+    {
+      "COLUMN_NAME": "srvcCallID",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "line",
+      "DATA_TYPE": "smallint"
+    },
+    {
+      "COLUMN_NAME": "solutionID",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "objType",
+      "DATA_TYPE": "nvarchar"
+    },
+    {
+      "COLUMN_NAME": "logInstanc",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "userSign",
+      "DATA_TYPE": "smallint"
+    },
+    {
+      "COLUMN_NAME": "createDate",
+      "DATA_TYPE": "datetime"
+    },
+    {
+      "COLUMN_NAME": "userSign2",
+      "DATA_TYPE": "smallint"
+    },
+    {
+      "COLUMN_NAME": "updateDate",
+      "DATA_TYPE": "datetime"
+    },
+    {
+      "COLUMN_NAME": "VisOredr",
+      "DATA_TYPE": "int"
+    },
+    {
+      "COLUMN_NAME": "EncryptIV",
+      "DATA_TYPE": "nvarchar"
+    }
+  ],
+  "osltSampleData": [
+    {
+      "SltCode": 1,
+      "ItemCode": "LMB4308C",
+      "StatusNum": -3,
+      "Owner": 14,
+      "CreatedBy": 14,
+      "DateCreate": "2019-05-03T00:00:00.000Z",
+      "UpdateBy": 14,
+      "DateUpdate": "2019-05-03T00:00:00.000Z",
+      "Subject": "Machine dismantle done.",
+      "Symptom": "Machine dismantle done.",
+      "Cause": "Old machine need to install in kundli from Narela",
+      "Descriptio": "Old machine dismantled and installed in Kundli. by Mr. Dhiraj and Mr. Vijay Singh. on Dated 22.4.2019",
+      "Attachment": null,
+      "AtcEntry": null,
+      "Transfered": "N",
+      "Instance": 0,
+      "DataVers": 1
+    },
+    {
+      "SltCode": 2,
+      "ItemCode": "LMB4308C",
+      "StatusNum": -1,
+      "Owner": 14,
+      "CreatedBy": 14,
+      "DateCreate": "2019-05-03T00:00:00.000Z",
+      "UpdateBy": 14,
+      "DateUpdate": "2019-05-03T00:00:00.000Z",
+      "Subject": "fill the chiller tank for Error FL and check transformer fuse for error HP1",
+      "Symptom": "if chiller error FL and  HP1 errors will bliink",
+      "Cause": "low chiller lavel in chiller tank and transformer fuse burnt.",
+      "Descriptio": "fill the chiller tank for error FL and change the transformer fuse for HP1 error.",
+      "Attachment": "\\\\SERVER\\Comman\\SAP_TEST\\A&A Label.jpeg;",
+      "AtcEntry": 225,
+      "Transfered": "N",
+      "Instance": 0,
+      "DataVers": 1
+    },
+    {
+      "SltCode": 3,
+      "ItemCode": "LMB4308C",
+      "StatusNum": -1,
+      "Owner": 14,
+      "CreatedBy": 14,
+      "DateCreate": "2019-05-03T00:00:00.000Z",
+      "UpdateBy": 14,
+      "DateUpdate": "2019-05-03T00:00:00.000Z",
+      "Subject": "test call",
+      "Symptom": "test call",
+      "Cause": "test call",
+      "Descriptio": "test call",
+      "Attachment": null,
+      "AtcEntry": null,
+      "Transfered": "N",
+      "Instance": 0,
+      "DataVers": 1
+    }
+  ],
+  "scl1WithOsltSample": [
+    {
+      "srvcCallID": 1,
+      "line": 0,
+      "solutionID": 2,
+      "objType": "191",
+      "logInstanc": null,
+      "userSign": null,
+      "createDate": "2019-05-03T00:00:00.000Z",
+      "userSign2": 13,
+      "updateDate": "2021-11-02T00:00:00.000Z",
+      "VisOredr": 1,
+      "EncryptIV": null,
+      "SltCode": 2,
+      "ItemCode": "LMB4308C",
+      "StatusNum": -1,
+      "Owner": 14,
+      "CreatedBy": 14,
+      "DateCreate": "2019-05-03T00:00:00.000Z",
+      "UpdateBy": 14,
+      "DateUpdate": "2019-05-03T00:00:00.000Z",
+      "Subject": "fill the chiller tank for Error FL and check transformer fuse for error HP1",
+      "Symptom": "if chiller error FL and  HP1 errors will bliink",
+      "Cause": "low chiller lavel in chiller tank and transformer fuse burnt.",
+      "Descriptio": "fill the chiller tank for error FL and change the transformer fuse for HP1 error.",
+      "Attachment": "\\\\SERVER\\Comman\\SAP_TEST\\A&A Label.jpeg;",
+      "AtcEntry": 225,
+      "Transfered": "N",
+      "Instance": 0,
+      "DataVers": 1
+    },
+    {
+      "srvcCallID": 2,
+      "line": 0,
+      "solutionID": 3,
+      "objType": "191",
+      "logInstanc": null,
+      "userSign": null,
+      "createDate": "2019-05-03T00:00:00.000Z",
+      "userSign2": 14,
+      "updateDate": "2019-05-03T00:00:00.000Z",
+      "VisOredr": 1,
+      "EncryptIV": null,
+      "SltCode": 3,
+      "ItemCode": "LMB4308C",
+      "StatusNum": -1,
+      "Owner": 14,
+      "CreatedBy": 14,
+      "DateCreate": "2019-05-03T00:00:00.000Z",
+      "UpdateBy": 14,
+      "DateUpdate": "2019-05-03T00:00:00.000Z",
+      "Subject": "test call",
+      "Symptom": "test call",
+      "Cause": "test call",
+      "Descriptio": "test call",
+      "Attachment": null,
+      "AtcEntry": null,
+      "Transfered": "N",
+      "Instance": 0,
+      "DataVers": 1
+    },
+    {
+      "srvcCallID": 11,
+      "line": 0,
+      "solutionID": 4,
+      "objType": "191",
+      "logInstanc": null,
+      "userSign": null,
+      "createDate": "2019-05-03T00:00:00.000Z",
+      "userSign2": 14,
+      "updateDate": "2019-05-03T00:00:00.000Z",
+      "VisOredr": 1,
+      "EncryptIV": null,
+      "SltCode": 4,
+      "ItemCode": "LMB4308C",
+      "StatusNum": -3,
+      "Owner": 14,
+      "CreatedBy": 14,
+      "DateCreate": "2019-05-03T00:00:00.000Z",
+      "UpdateBy": 14,
+      "DateUpdate": "2019-05-03T00:00:00.000Z",
+      "Subject": "test call",
+      "Symptom": "test call",
+      "Cause": "test call",
+      "Descriptio": "test call",
+      "Attachment": null,
+      "AtcEntry": null,
+      "Transfered": "N",
+      "Instance": 0,
+      "DataVers": 1
+    }
+  ]
+}
